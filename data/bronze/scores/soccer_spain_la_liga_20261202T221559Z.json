@@ -1,0 +1,262 @@
+[
+  {
+    "id": "dc10f5ff4125d724e0fbfe7efe6d86aa",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-02T18:01:00Z",
+    "completed": true,
+    "home_team": "Real Sociedad",
+    "away_team": "Real Madrid",
+    "scores": [
+      {
+        "name": "Real Sociedad",
+        "score": "0"
+      },
+      {
+        "name": "Real Madrid",
+        "score": "4"
+      }
+    ],
+    "last_update": "2026-12-02T22:15:51Z"
+  },
+  {
+    "id": "b8a455b28ca30fd95640228161c7c5c5",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-02T20:32:00Z",
+    "completed": false,
+    "home_team": "Barcelona",
+    "away_team": "Atlético Madrid",
+    "scores": [
+      {
+        "name": "Barcelona",
+        "score": "2"
+      },
+      {
+        "name": "Atlético Madrid",
+        "score": "0"
+      }
+    ],
+    "last_update": "2026-12-02T22:15:51Z"
+  },
+  {
+    "id": "ae879dadcd548f1a496b6751b4d85bff",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-04T20:00:00Z",
+    "completed": false,
+    "home_team": "Alavés",
+    "away_team": "Espanyol",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "48c892928774ec33befa04f76c52cb4a",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-05T13:00:00Z",
+    "completed": false,
+    "home_team": "Real Racing Club de Santander",
+    "away_team": "Deportivo La Coruña",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "188e30796d25595e117480df1cfb19b8",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-05T15:15:00Z",
+    "completed": false,
+    "home_team": "Rayo Vallecano",
+    "away_team": "Levante",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "378d4432ce400c83859123281c1189de",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-05T17:30:00Z",
+    "completed": false,
+    "home_team": "Villarreal",
+    "away_team": "Real Sociedad",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "a6378d2226c38068085412dcfe6ed2c9",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-05T20:00:00Z",
+    "completed": false,
+    "home_team": "Barcelona",
+    "away_team": "Celta Vigo",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "b3ecf4f05571a5c613459857c9b3f7b0",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-06T13:00:00Z",
+    "completed": false,
+    "home_team": "CA Osasuna",
+    "away_team": "Elche CF",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "59e9722830fbf906910c1526eddf110c",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-06T15:15:00Z",
+    "completed": false,
+    "home_team": "Athletic Bilbao",
+    "away_team": "Real Madrid",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "93deed2cc6f80d75270abbb13437c51c",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-06T17:30:00Z",
+    "completed": false,
+    "home_team": "Getafe",
+    "away_team": "Valencia",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "24d5861f7f820bd4e070deaaa063fac9",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-06T20:00:00Z",
+    "completed": false,
+    "home_team": "Atlético Madrid",
+    "away_team": "Real Betis",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "dce7c3c907eb304c1884dc9f87ecda2f",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-07T20:00:00Z",
+    "completed": false,
+    "home_team": "Sevilla",
+    "away_team": "Málaga",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "47bfe91f9fbf172b58a05ba2416f2f32",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-11T20:00:00Z",
+    "completed": false,
+    "home_team": "Elche CF",
+    "away_team": "Sevilla",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "1f5686124b17d6802d5f8ed5cbbfa1b1",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-12T13:00:00Z",
+    "completed": false,
+    "home_team": "Levante",
+    "away_team": "Alavés",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "b98705db1a69c7166527803c3fb333fb",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-12T15:15:00Z",
+    "completed": false,
+    "home_team": "Villarreal",
+    "away_team": "Rayo Vallecano",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "a0779dbc294bff027431b9ab20c1ef45",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-12T17:30:00Z",
+    "completed": false,
+    "home_team": "Málaga",
+    "away_team": "Barcelona",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "52a005e23716872fc40b6471bdfcc80f",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-12T20:00:00Z",
+    "completed": false,
+    "home_team": "Real Betis",
+    "away_team": "Real Racing Club de Santander",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "6bcb14fbbc5d27f1c5554eacb02fb46e",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-13T13:00:00Z",
+    "completed": false,
+    "home_team": "Atlético Madrid",
+    "away_team": "Valencia",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "fa2083aa036ed501e5e8290041f38046",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-13T15:15:00Z",
+    "completed": false,
+    "home_team": "Deportivo La Coruña",
+    "away_team": "Athletic Bilbao",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "b3903b03cf419718be3c7cdb35cc803d",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-13T17:30:00Z",
+    "completed": false,
+    "home_team": "Real Sociedad",
+    "away_team": "Getafe",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "b0e098cb07f4916a905fbc0863b15492",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-13T20:00:00Z",
+    "completed": false,
+    "home_team": "Real Madrid",
+    "away_team": "CA Osasuna",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "1d1a2c119065ac2e071edcbb245bed65",
+    "sport_key": "soccer_spain_la_liga",
+    "sport_title": "La Liga - Spain",
+    "commence_time": "2026-12-14T20:00:00Z",
+    "completed": false,
+    "home_team": "Espanyol",
+    "away_team": "Celta Vigo",
+    "scores": null,
+    "last_update": null
+  }
+]
