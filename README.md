@@ -41,6 +41,11 @@ The project ingests time-series odds snapshots, computes consensus market moveme
                               │  React + TypeScript UI   │
                               │ (Vite + Tailwind CSS)    │
                               └──────────────────────────┘
+
+
+
+
+
 Backend / Pipeline: Python, FastAPI, Uvicorn, SQL / Analytical Storage
 
 Frontend: React, TypeScript, Vite, Tailwind CSS
@@ -71,9 +76,10 @@ Node.js 18+ and npm
 Power BI Desktop (optional, for viewing .pbix reports)
 
 1. Clone the Repository
-Bash
 git clone [https://github.com/Vasil1411/sports-odds-pipeline.git](https://github.com/Vasil1411/sports-odds-pipeline.git)
 cd sports-odds-pipeline
+
+
 2. Backend Setup (Python & FastAPI)
 Create and activate a virtual environment, then install dependencies:
 
