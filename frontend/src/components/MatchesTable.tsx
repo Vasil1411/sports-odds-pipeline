@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { type Match } from '../types/match'
 import { type OutcomeRole } from '../types/outcome'
 
@@ -13,19 +13,35 @@ type GroupedMatch = {
   byRole: Partial<Record<'home' | 'draw' | 'away', Match>>
 }
 
-function formatUtcTime(iso: string): string {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return '--:--'
-  return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`
+function parseUtcAsLocalDate(isoOrDate: string): Date | null {
+  if (!isoOrDate) return null
+  const trimmed = isoOrDate.trim()
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    const d = new Date(`${trimmed}T00:00:00Z`)
+    return Number.isNaN(d.getTime()) ? null : d
+  }
+
+  const hasExplicitTz = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(trimmed)
+  const normalized = hasExplicitTz
+    ? trimmed
+    : `${trimmed.replace(' ', 'T').replace(/(\.\d+)?$/, '')}Z`
+
+  const d = new Date(normalized)
+  return Number.isNaN(d.getTime()) ? null : d
 }
 
-function formatUtcShortDate(isoOrDate: string): string {
-  const d = new Date(isoOrDate)
-  if (!Number.isNaN(d.getTime())) {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-    return `${String(d.getUTCDate()).padStart(2, '0')} ${months[d.getUTCMonth()]}`
-  }
-  return isoOrDate.slice(0, 10)
+function formatLocalTime(iso: string): string {
+  const d = parseUtcAsLocalDate(iso)
+  if (!d) return '--:--'
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
+function formatLocalShortDate(isoOrDate: string): string {
+  const d = parseUtcAsLocalDate(isoOrDate)
+  if (!d) return isoOrDate.slice(0, 10)
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  return `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]}`
 }
 
 function OutcomeCell({
@@ -90,6 +106,8 @@ export function MatchesTable({
   pageSize = 10,
 }: MatchesTableProps) {
   const [page, setPage] = useState(1)
+  const tableTopRef = useRef<HTMLElement | null>(null)
+  const isFirstRender = useRef(true)
 
   const groupedMatches = useMemo<GroupedMatch[]>(() => {
     const map = new Map<string, GroupedMatch>()
@@ -132,6 +150,17 @@ export function MatchesTable({
     }
   }, [page, totalPages])
 
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false
+      return
+    }
+    tableTopRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    })
+  }, [page])
+
   const paginatedMatches = useMemo(() => {
     const start = (page - 1) * pageSize
     return groupedMatches.slice(start, start + pageSize)
@@ -141,7 +170,10 @@ export function MatchesTable({
   const endIdx = Math.min(page * pageSize, groupedMatches.length)
 
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+    <section
+      ref={tableTopRef}
+      className="scroll-mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+    >
       <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Matches consensus</h3>
@@ -176,6 +208,7 @@ export function MatchesTable({
               {paginatedMatches.map((match) => (
                 <button
                   key={match.event_id}
+                  type="button"
                   onClick={() => onSelectMatch(match.event_id)}
                   className={`group grid w-full grid-cols-[2.1fr_repeat(3,1.25fr)_90px] items-center gap-3 border-b border-slate-100 px-5 py-3 text-left transition last:border-0 hover:bg-slate-50 ${
                     selectedId === match.event_id ? 'bg-emerald-50/40 shadow-[inset_3px_0_0_#10b981]' : ''
@@ -184,10 +217,10 @@ export function MatchesTable({
                   <div className="flex min-w-0 items-center gap-3.5">
                     <div className="w-12 shrink-0 text-center">
                       <div className="font-mono text-sm font-bold tabular-nums text-slate-800">
-                        {formatUtcTime(match.commence_time_utc)}
+                        {formatLocalTime(match.commence_time_utc)}
                       </div>
                       <div className="mt-0.5 text-[10px] text-slate-400">
-                        {formatUtcShortDate(match.commence_time_utc || match.event_date)} UTC
+                        {formatLocalShortDate(match.commence_time_utc || match.event_date)}
                       </div>
                     </div>
                     <div className="h-8 w-px bg-slate-200" />

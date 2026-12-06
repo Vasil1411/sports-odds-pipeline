@@ -26,18 +26,39 @@ type ConsensusSummaryItem = {
 const PAGE_SIZE = 12
 const TEN_MINUTES_MS = 10 * 60 * 1000
 
+function parseUtcDate(iso: string): Date | null {
+  if (!iso) return null
+  const trimmed = iso.trim()
+  const hasExplicitTz = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(trimmed)
+  const normalized = hasExplicitTz
+    ? trimmed
+    : `${trimmed.replace(' ', 'T').replace(/(\.\d+)?$/, '')}Z`
+  const d = new Date(normalized)
+  return Number.isNaN(d.getTime()) ? null : d
+}
+
 function parseUtcMs(iso: string): number {
-  const ms = Date.parse(iso)
-  return Number.isNaN(ms) ? 0 : ms
+  const d = parseUtcDate(iso)
+  return d ? d.getTime() : 0
 }
 
 function formatSnapshotLabel(iso: string): string {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return iso.slice(11, 16)
-  const day = String(d.getUTCDate()).padStart(2, '0')
-  const month = String(d.getUTCMonth() + 1).padStart(2, '0')
-  const hh = String(d.getUTCHours()).padStart(2, '0')
-  const mm = String(d.getUTCMinutes()).padStart(2, '0')
+  const d = parseUtcDate(iso)
+  if (!d) return iso.slice(11, 16)
+  const day = String(d.getDate()).padStart(2, '0')
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const hh = String(d.getHours()).padStart(2, '0')
+  const mm = String(d.getMinutes()).padStart(2, '0')
+  return `${day}/${month} ${hh}:${mm}`
+}
+
+function formatMatchTime(iso: string): string {
+  const d = parseUtcDate(iso)
+  if (!d) return iso
+  const day = String(d.getDate()).padStart(2, '0')
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const hh = String(d.getHours()).padStart(2, '0')
+  const mm = String(d.getMinutes()).padStart(2, '0')
   return `${day}/${month} ${hh}:${mm}`
 }
 
@@ -51,7 +72,6 @@ function buildSnapshotBuckets(trend: TrendPoint[]): ChartBucket[] {
     )
     .sort((a, b) => parseUtcMs(a.extracted_at_utc) - parseUtcMs(b.extracted_at_utc))
 
-  // 1. Дедупликираме суровите точки по (bookmaker_key, outcome_role) в рамките на 10 мин при еднакъв коефициент
   const lastPointByKey = new Map<string, { tsMs: number; odds: number }>()
   const dedupedPoints: Array<TrendPoint & { outcome_role: 'home' | 'draw' | 'away' }> = []
 
@@ -73,7 +93,6 @@ function buildSnapshotBuckets(trend: TrendPoint[]): ChartBucket[] {
     lastPointByKey.set(key, { tsMs, odds: pt.odds_decimal })
   }
 
-  // 2. Групираме по timestamp на снапшота
   const grouped = new Map<
     string,
     { tsMs: number; home: number[]; draw: number[]; away: number[]; books: Set<string> }
@@ -110,7 +129,6 @@ function buildSnapshotBuckets(trend: TrendPoint[]): ChartBucket[] {
       booksCount: vals.books.size,
     }))
 
-  // 3. Премахваме последователни buckets до 10 мин с еднакви коефициенти (1, X, 2)
   const cleanBuckets: ChartBucket[] = []
   let prevKeptTsMs: number | null = null
 
@@ -147,6 +165,14 @@ function buildSnapshotBuckets(trend: TrendPoint[]): ChartBucket[] {
   return cleanBuckets
 }
 
+function getFixedAxisIndices(length: number): number[] {
+  if (length <= 0) return []
+  if (length === 1) return [0]
+  if (length === 2) return [0, 1]
+  const mid = Math.floor((length - 1) / 2)
+  return Array.from(new Set([0, mid, length - 1]))
+}
+
 function OddsChart({
   buckets,
   mode,
@@ -158,6 +184,10 @@ function OddsChart({
   selectedSnapshotIdx: number | null
   onSelectSnapshot: (idx: number | null) => void
 }) {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
+
+  const axisIndices = useMemo(() => getFixedAxisIndices(buckets.length), [buckets.length])
+
   if (buckets.length === 0) {
     return (
       <div className="py-16 text-center text-xs text-slate-400">
@@ -166,18 +196,23 @@ function OddsChart({
     )
   }
 
-  const width = 800
-  const height = 250
-  const top = 18
-  const bottom = 205
-  const left = 42
-  const right = 775
-  const lastIdx = buckets.length - 1
+  const width = 820
+  const height = 242
+  const top = 16
+  const bottom = 198
+  const left = 46
+  const right = 796
+  const lastIdx = Math.max(0, buckets.length - 1)
+
+  const x = (index: number) =>
+    lastIdx === 0 ? (left + right) / 2 : left + (index * (right - left)) / lastIdx
+
+  const focusedIdx = hoveredIdx ?? selectedSnapshotIdx
 
   const series = [
-    { key: 'home', label: 'Home', color: '#059669' },
-    { key: 'draw', label: 'Draw', color: '#64748b' },
-    { key: 'away', label: 'Away', color: '#2563eb' },
+    { key: 'home', label: 'Home (1)', color: '#059669' },
+    { key: 'draw', label: 'Draw (X)', color: '#64748b' },
+    { key: 'away', label: 'Away (2)', color: '#2563eb' },
   ] as const
 
   const values = buckets.flatMap((point) =>
@@ -192,17 +227,67 @@ function OddsChart({
 
   const safeMin = values.length ? Math.min(...values) : 1
   const safeMax = values.length ? Math.max(...values) : 3
-  const min = Math.floor(safeMin * 0.9 * 10) / 10
-  const max = Math.ceil(safeMax * 1.08 * 10) / 10
-  const x = (index: number) =>
-    lastIdx === 0 ? (left + right) / 2 : left + (index * (right - left)) / lastIdx
+  const pad = Math.max((safeMax - safeMin) * 0.12, 0.1)
+  const min = Math.max(mode === 'odds' ? 1 : 0, Math.floor((safeMin - pad) * 10) / 10)
+  const max = Math.ceil((safeMax + pad) * 10) / 10
+
   const y = (value: number) =>
     max === min ? (top + bottom) / 2 : bottom - ((value - min) / (max - min)) * (bottom - top)
   const ticks = [0, 1, 2, 3, 4].map((i) => min + ((max - min) * i) / 4)
 
+  const activePoint =
+    focusedIdx !== null && buckets[focusedIdx] ? buckets[focusedIdx] : null
+
+  const formatMetric = (oddsVal: number) => {
+    if (oddsVal <= 0) return '—'
+    return mode === 'odds' ? oddsVal.toFixed(2) : `${(100 / oddsVal).toFixed(1)}%`
+  }
+
   return (
     <div className="w-full overflow-x-auto">
-      <svg viewBox={`0 0 ${width} ${height}`} className="min-w-[680px]">
+      <div className="mb-2 flex min-h-[34px] flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200/80 bg-slate-50/80 px-3 py-1.5 text-[11px] text-slate-700">
+        {activePoint ? (
+          <>
+            <div className="flex items-center gap-2 font-semibold">
+              <span className="rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-white">
+                #{activePoint.index + 1}
+              </span>
+              <span>{activePoint.label}</span>
+              <span className="text-slate-400">· {activePoint.booksCount} books</span>
+            </div>
+            <div className="flex items-center gap-3 font-mono text-[11px] tabular-nums">
+              <span className="font-semibold text-emerald-700">
+                1: {formatMetric(activePoint.home)}
+              </span>
+              <span className="font-semibold text-slate-600">
+                X: {formatMetric(activePoint.draw)}
+              </span>
+              <span className="font-semibold text-blue-700">
+                2: {formatMetric(activePoint.away)}
+              </span>
+              {selectedSnapshotIdx !== null && (
+                <button
+                  type="button"
+                  onClick={() => onSelectSnapshot(null)}
+                  className="ml-1 font-sans text-[11px] font-semibold text-emerald-700 hover:underline"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+          </>
+        ) : (
+          <span className="text-slate-400">
+            Hover over a point to preview snapshot · Click to lock filter in table below
+          </span>
+        )}
+      </div>
+
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className="h-auto w-full min-w-[640px] select-none"
+        onMouseLeave={() => setHoveredIdx(null)}
+      >
         {ticks.map((tick) => (
           <g key={tick}>
             <line
@@ -210,18 +295,18 @@ function OddsChart({
               y1={y(tick)}
               x2={right}
               y2={y(tick)}
-              stroke="#e8edf3"
+              stroke="#e2e8f0"
               strokeDasharray="3 4"
             />
             <text
-              x={left - 9}
-              y={y(tick) + 4}
+              x={left - 10}
+              y={y(tick) + 3.5}
               textAnchor="end"
-              fill="#94a3b8"
+              fill="#64748b"
               fontSize="10"
               fontFamily="ui-monospace, monospace"
             >
-              {mode === 'odds' ? tick.toFixed(1) : `${tick.toFixed(0)}%`}
+              {mode === 'odds' ? tick.toFixed(2) : `${tick.toFixed(0)}%`}
             </text>
           </g>
         ))}
@@ -238,14 +323,19 @@ function OddsChart({
           />
         )}
 
-        <line
-          x1={x(lastIdx)}
-          y1={top}
-          x2={x(lastIdx)}
-          y2={bottom}
-          stroke="#cbd5e1"
-          strokeDasharray="4 4"
-        />
+        {hoveredIdx !== null &&
+          hoveredIdx !== selectedSnapshotIdx &&
+          buckets[hoveredIdx] && (
+            <line
+              x1={x(hoveredIdx)}
+              y1={top}
+              x2={x(hoveredIdx)}
+              y2={bottom}
+              stroke="#94a3b8"
+              strokeWidth="1"
+              strokeDasharray="2 3"
+            />
+          )}
 
         {series.map((item) => {
           const pts = buckets
@@ -264,24 +354,26 @@ function OddsChart({
                   points={pts.map((p) => p.coord).join(' ')}
                   fill="none"
                   stroke={item.color}
-                  strokeWidth="2.5"
+                  strokeWidth="2.25"
                   strokeLinejoin="round"
                   strokeLinecap="round"
                 />
               )}
               {pts.map((p) => {
                 const isSelected = selectedSnapshotIdx === p.index
-                const isEndpoint = p.index === 0 || p.index === lastIdx
+                const isHovered = hoveredIdx === p.index
+                const isMilestone = axisIndices.includes(p.index)
                 return (
                   <circle
                     key={p.index}
                     cx={x(p.index)}
                     cy={y(p.val)}
-                    r={isSelected ? 6.5 : isEndpoint ? 5 : 3.5}
-                    fill={isSelected ? item.color : p.index === 0 ? '#f8fafc' : 'white'}
+                    r={isSelected || isHovered ? 6 : isMilestone ? 4 : 2.5}
+                    fill={isSelected ? item.color : isHovered || isMilestone ? '#f8fafc' : 'white'}
                     stroke={item.color}
-                    strokeWidth={isSelected || isEndpoint ? 2.5 : 2}
-                    className="cursor-pointer"
+                    strokeWidth={isSelected || isHovered || isMilestone ? 2.25 : 1.5}
+                    className="cursor-pointer transition-all"
+                    onMouseEnter={() => setHoveredIdx(p.index)}
                     onClick={() => onSelectSnapshot(isSelected ? null : p.index)}
                   />
                 )
@@ -290,23 +382,25 @@ function OddsChart({
           )
         })}
 
-        {buckets.map((point, index) => {
-          const isSelected = selectedSnapshotIdx === index
-          const tag = ` #${index + 1}`
+        {axisIndices.map((index) => {
+          const point = buckets[index]
+          if (!point) return null
+          const anchor =
+            index === 0 ? 'start' : index === lastIdx ? 'end' : 'middle'
+          const roleTag =
+            index === 0 ? 'Start' : index === lastIdx ? 'Latest' : 'Mid'
+
           return (
             <text
               key={`${point.ts}-${index}`}
               x={x(index)}
-              y="231"
-              textAnchor={index === 0 ? 'start' : index === lastIdx ? 'end' : 'middle'}
-              fill={isSelected || index === 0 || index === lastIdx ? '#0f172a' : '#94a3b8'}
-              fontSize="9.5"
-              fontWeight={isSelected || index === 0 || index === lastIdx ? '700' : '400'}
-              className="cursor-pointer"
-              onClick={() => onSelectSnapshot(isSelected ? null : index)}
+              y="224"
+              textAnchor={anchor}
+              fill="#475569"
+              fontSize="10.5"
+              fontWeight="600"
             >
-              {point.label}
-              {tag}
+              {roleTag} · {point.label}
             </text>
           )
         })}
@@ -372,8 +466,7 @@ export function LineMovementCard({
 
       const firstOdds = avg(rows.map((r) => r.first_odds))
       const latestOdds = avg(rows.map((r) => r.latest_odds))
-      const oddsDiff =
-        firstOdds !== null && latestOdds !== null ? latestOdds - firstOdds : null
+      const oddsDiff = firstOdds !== null && latestOdds !== null ? latestOdds - firstOdds : null
       const probDiffPp = avg(rows.map((r) => r.prob_diff_pp))
 
       return {
@@ -393,8 +486,7 @@ export function LineMovementCard({
       ? trend
           .filter((pt) => pt.extracted_at_utc === activeBucket.ts && pt.odds_decimal > 0)
           .map((pt, idx) => {
-            const prevBucket =
-              activeBucket.index > 0 ? buckets[activeBucket.index - 1] : null
+            const prevBucket = activeBucket.index > 0 ? buckets[activeBucket.index - 1] : null
             const prevAvg =
               prevBucket &&
               (pt.outcome_role === 'home' ||
@@ -453,30 +545,34 @@ export function LineMovementCard({
   const endIdx = Math.min(tableRows.length, safePage * PAGE_SIZE)
 
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-      <div className="flex flex-col gap-4 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="mb-1 flex items-center gap-2">
-            <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[9px] font-extrabold tracking-wide text-emerald-700">
+    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <div className="mb-1 flex flex-wrap items-center gap-2">
+            <span className="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-bold tracking-wide text-emerald-700 ring-1 ring-emerald-200/70">
               {match.sport_key}
             </span>
-            <span className="text-[10px] text-slate-400">{match.commence_time_utc}</span>
+            <span className="font-mono text-[11px] text-slate-500">
+              {formatMatchTime(match.commence_time_utc)}
+            </span>
           </div>
-          <h3 className="text-sm font-bold">
-            {match.home_team} <span className="mx-1 font-normal text-slate-300">vs</span>{' '}
+          <h3 className="truncate text-base font-bold text-slate-900">
+            {match.home_team}{' '}
+            <span className="mx-1.5 text-xs font-medium uppercase text-slate-400">vs</span>
             {match.away_team}
           </h3>
         </div>
 
-        <div className="flex rounded-lg bg-slate-100 p-1">
+        <div className="inline-flex shrink-0 self-start rounded-lg bg-slate-100 p-1 ring-1 ring-slate-200/70 sm:self-center">
           {(['odds', 'probability'] as const).map((mode) => (
             <button
               key={mode}
+              type="button"
               onClick={() => onChartModeChange(mode)}
-              className={`rounded-md px-3 py-1.5 text-[11px] font-bold capitalize transition ${
+              className={`rounded-md px-3 py-1.5 text-xs font-semibold capitalize transition ${
                 chartMode === mode
-                  ? 'bg-white text-slate-800 shadow-sm'
-                  : 'text-slate-400 hover:text-slate-600'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
               }`}
             >
               {mode}
@@ -485,9 +581,9 @@ export function LineMovementCard({
         </div>
       </div>
 
-      <div className="px-4 pb-2 pt-4 sm:px-5">
-        <div className="mb-1 flex flex-wrap items-center justify-between gap-2 pl-1">
-          <div className="flex flex-wrap gap-4">
+      <div className="px-4 pb-3 pt-4 sm:px-5">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-4">
             {[
               ['Home (1)', 'bg-emerald-600'],
               ['Draw (X)', 'bg-slate-500'],
@@ -495,17 +591,18 @@ export function LineMovementCard({
             ].map(([label, color]) => (
               <span
                 key={label}
-                className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-500"
+                className="flex items-center gap-1.5 text-xs font-medium text-slate-600"
               >
-                <i className={`h-2 w-2 rounded-full ${color}`} />
+                <span className={`h-2.5 w-2.5 rounded-full ${color}`} />
                 {label}
               </span>
             ))}
           </div>
-          <span className="text-[10px] text-slate-400">
-            {buckets.length} snapshots · Click a point or pill to inspect
+          <span className="text-[11px] text-slate-500">
+            {buckets.length} snapshots
           </span>
         </div>
+
         <OddsChart
           buckets={buckets}
           mode={chartMode}
@@ -517,68 +614,7 @@ export function LineMovementCard({
         />
       </div>
 
-      {buckets.length > 0 && (
-        <div className="border-t border-slate-100 bg-slate-50/70 px-5 py-3">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-[0.07em] text-slate-500">
-              Snapshots ({buckets.length})
-            </span>
-            {activeBucket && (
-              <button
-                type="button"
-                onClick={() => setSelectedSnapshotIdx(null)}
-                className="text-[10px] font-semibold text-emerald-700 hover:underline"
-              >
-                Reset to First → Latest
-              </button>
-            )}
-          </div>
-
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {buckets.map((b, idx) => {
-              const isSelected = selectedSnapshotIdx === idx
-              const tagLabel =
-                idx === 0
-                  ? 'Initial'
-                  : idx === buckets.length - 1
-                    ? 'Latest'
-                    : `Pull #${idx + 1}`
-
-              return (
-                <button
-                  key={`${b.ts}-${idx}`}
-                  type="button"
-                  onClick={() => {
-                    setSelectedSnapshotIdx(isSelected ? null : idx)
-                    setPage(1)
-                  }}
-                  className={`min-w-[154px] shrink-0 rounded-lg border px-3 py-2 text-left text-[11px] transition ${
-                    isSelected
-                      ? 'border-slate-800 bg-slate-900 text-white shadow-sm'
-                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-1 text-[10px]">
-                    <span className="font-bold">
-                      #{idx + 1} · {tagLabel}
-                    </span>
-                    <span className={isSelected ? 'text-slate-300' : 'text-slate-400'}>
-                      {b.label}
-                    </span>
-                  </div>
-                  <div className="mt-1 flex items-center justify-between gap-1.5 font-mono text-[10px] tabular-nums">
-                    <span>1: {b.home.toFixed(2)}</span>
-                    <span>X: {b.draw.toFixed(2)}</span>
-                    <span>2: {b.away.toFixed(2)}</span>
-                  </div>
-                </button>
-              )
-            })}
-          </div>
-        </div>
-      )}
-
-      <div className="grid gap-2.5 border-t border-slate-100 bg-slate-50/50 px-5 py-3 sm:grid-cols-3">
+      <div className="grid gap-2.5 border-t border-slate-200/80 bg-slate-50/40 px-5 py-3 sm:grid-cols-3">
         {consensusSummary.map((item) => {
           const diff = item.oddsDiff ?? 0
           const probDiff = item.probDiffPp ?? 0
@@ -594,15 +630,15 @@ export function LineMovementCard({
           return (
             <div
               key={item.role}
-              className="rounded-lg border border-slate-200/80 bg-white px-3 py-2 text-[11px]"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs"
             >
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-slate-500">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   {item.label} consensus
                 </span>
                 <span className="text-[10px] text-slate-400">{item.booksCount} books</span>
               </div>
-              <div className="mt-1 flex items-baseline justify-between gap-2 font-mono tabular-nums">
+              <div className="mt-1.5 flex items-baseline justify-between gap-2 font-mono tabular-nums">
                 <span className="text-slate-500">
                   {item.firstOdds !== null ? item.firstOdds.toFixed(2) : '—'}
                   <span className="mx-1 text-slate-300">→</span>
@@ -625,96 +661,103 @@ export function LineMovementCard({
         })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-2.5">
-        <div className="flex items-center gap-1.5">
-          {(
-            [
-              ['all', 'All'],
-              ['home', 'Home'],
-              ['draw', 'Draw'],
-              ['away', 'Away'],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setRoleFilter(key)}
-              className={`rounded-md px-2.5 py-1 text-[10px] font-bold transition ${
-                roleFilter === key
-                  ? 'bg-slate-800 text-white'
-                  : 'bg-white text-slate-500 ring-1 ring-slate-200 hover:text-slate-800'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 bg-slate-50/60 px-5 py-2.5">
+       <div className="flex items-center gap-1.5">
+  {(
+    [
+      ['all', 'All'],
+      ['home', 'Home'],
+      ['draw', 'Draw'],
+      ['away', 'Away'],
+    ] as const
+  ).map(([key, label]) => (
+    <button
+      key={key}
+      type="button"
+      onClick={(e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        setRoleFilter(key)
+      }}
+      className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+        roleFilter === key
+          ? 'bg-slate-900 text-white'
+          : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 hover:text-slate-900'
+      }`}
+    >
+      {label}
+    </button>
+  ))}
+</div>
 
-        <span className="text-[10px] tabular-nums text-slate-400">
+        <span className="text-[11px] tabular-nums text-slate-500">
           {activeBucket ? `Snapshot #${activeBucket.index + 1} (${activeBucket.label}) · ` : ''}
           {tableRows.length === 0 ? '0 rows' : `${startIdx}–${endIdx} of ${tableRows.length}`}
         </span>
       </div>
 
-      <div className="border-t border-slate-100">
-        <div className="grid grid-cols-[1.6fr_repeat(4,1fr)] bg-slate-50 px-5 py-2 text-[9px] font-bold uppercase tracking-[0.08em] text-slate-400">
-          <span>Outcome · Bookmaker</span>
-          <span>{activeBucket ? 'Prev avg' : 'First'}</span>
-          <span>{activeBucket ? `#${activeBucket.index + 1}` : 'Latest'}</span>
-          <span>Odds Δ</span>
-          <span>Prob. Δ</span>
-        </div>
-
-        {pageRows.length === 0 ? (
-          <div className="px-5 py-8 text-center text-xs text-slate-400">
-            No movement rows for this filter.
+      <div className="overflow-x-auto border-t border-slate-200/80">
+        <div className="min-w-[540px]">
+          <div className="grid grid-cols-[1.6fr_repeat(4,1fr)] bg-slate-50 px-5 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <span>Outcome · Bookmaker</span>
+            <span>{activeBucket ? 'Prev avg' : 'First'}</span>
+            <span>{activeBucket ? `#${activeBucket.index + 1}` : 'Latest'}</span>
+            <span>Odds Δ</span>
+            <span>Prob. Δ</span>
           </div>
-        ) : (
-          pageRows.map((row) => {
-            const toneClass =
-              Math.abs(row.oddsDiff) < 0.005
-                ? 'text-slate-400'
-                : row.oddsDiff < 0
-                  ? 'text-emerald-600'
-                  : 'text-rose-600'
-            const signOdds = row.oddsDiff > 0 ? '+' : ''
-            const signProb = row.probDiffPp > 0 ? '+' : ''
 
-            return (
-              <div
-                key={row.id}
-                className="grid grid-cols-[1.6fr_repeat(4,1fr)] border-t border-slate-100 px-5 py-2.5 text-[11px]"
-              >
-                <span className="truncate pr-2 font-bold text-slate-700">
-                  {row.outcome_name} · {row.bookmaker_key}
-                </span>
-                <span className="font-mono tabular-nums text-slate-500">
-                  {row.leftVal.toFixed(2)}
-                </span>
-                <span className="font-mono font-bold tabular-nums text-slate-800">
-                  {row.rightVal.toFixed(2)}
-                </span>
-                <span className={`font-mono font-bold tabular-nums ${toneClass}`}>
-                  {signOdds}
-                  {row.oddsDiff.toFixed(2)}
-                </span>
-                <span className={`font-mono font-bold tabular-nums ${toneClass}`}>
-                  {signProb}
-                  {row.probDiffPp.toFixed(1)}%
-                </span>
-              </div>
-            )
-          })
-        )}
+          {pageRows.length === 0 ? (
+            <div className="px-5 py-8 text-center text-xs text-slate-400">
+              No movement rows for this filter.
+            </div>
+          ) : (
+            pageRows.map((row) => {
+              const toneClass =
+                Math.abs(row.oddsDiff) < 0.005
+                  ? 'text-slate-400'
+                  : row.oddsDiff < 0
+                    ? 'text-emerald-600'
+                    : 'text-rose-600'
+              const signOdds = row.oddsDiff > 0 ? '+' : ''
+              const signProb = row.probDiffPp > 0 ? '+' : ''
+
+              return (
+                <div
+                  key={row.id}
+                  className="grid grid-cols-[1.6fr_repeat(4,1fr)] border-t border-slate-100 px-5 py-2.5 text-xs hover:bg-slate-50/60"
+                >
+                  <span className="truncate pr-2 font-semibold text-slate-800">
+                    {row.outcome_name} ·{' '}
+                    <span className="font-normal text-slate-500">{row.bookmaker_key}</span>
+                  </span>
+                  <span className="font-mono tabular-nums text-slate-500">
+                    {row.leftVal.toFixed(2)}
+                  </span>
+                  <span className="font-mono font-semibold tabular-nums text-slate-900">
+                    {row.rightVal.toFixed(2)}
+                  </span>
+                  <span className={`font-mono font-semibold tabular-nums ${toneClass}`}>
+                    {signOdds}
+                    {row.oddsDiff.toFixed(2)}
+                  </span>
+                  <span className={`font-mono font-semibold tabular-nums ${toneClass}`}>
+                    {signProb}
+                    {row.probDiffPp.toFixed(1)}%
+                  </span>
+                </div>
+              )
+            })
+          )}
+        </div>
       </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/40 px-5 py-2.5 text-[11px]">
+        <div className="flex items-center justify-between border-t border-slate-200/80 bg-slate-50/40 px-5 py-2.5 text-xs">
           <button
             type="button"
             disabled={safePage <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="rounded-md border border-slate-200 bg-white px-3 py-1 font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-md border border-slate-200 bg-white px-3 py-1 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Previous
           </button>
@@ -725,10 +768,10 @@ export function LineMovementCard({
                 key={num}
                 type="button"
                 onClick={() => setPage(num)}
-                className={`h-6 min-w-[24px] rounded px-1.5 font-mono text-[10px] font-bold transition ${
+                className={`h-6 min-w-[26px] rounded px-1.5 font-mono text-[11px] font-bold transition ${
                   num === safePage
                     ? 'bg-emerald-600 text-white'
-                    : 'text-slate-500 hover:bg-slate-100'
+                    : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 {num}
@@ -740,7 +783,7 @@ export function LineMovementCard({
             type="button"
             disabled={safePage >= totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="rounded-md border border-slate-200 bg-white px-3 py-1 font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-md border border-slate-200 bg-white px-3 py-1 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Next
           </button>

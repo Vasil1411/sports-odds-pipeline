@@ -137,7 +137,7 @@ export function PostMatchCard({
           </span>
         ) : (
           <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-slate-500">
-            Pending / Prematch
+            Pending
           </span>
         )}
       </div>

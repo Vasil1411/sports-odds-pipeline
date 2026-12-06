@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CalibrationSummaryCard } from './components/CalibrationSummaryCard'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
@@ -40,17 +40,26 @@ export default function App() {
   const [syncing, setSyncing] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const lastTournamentsDateRef = useRef<string | null>(null)
+
   const loadDashboard = useCallback(
-    async (signal?: AbortSignal) => {
-      setLoading(true)
+    async (options?: { signal?: AbortSignal; refreshTournaments?: boolean }) => {
+      const signal = options?.signal
+      const sportKey = tournament === ALL_TOURNAMENTS ? undefined : tournament
+      const shouldRefreshTournaments =
+        options?.refreshTournaments ||
+        !sportKey ||
+        lastTournamentsDateRef.current !== date
+
+      setLoading((prev) => (matches.length === 0 ? true : prev))
       setError(null)
+
       try {
-        const sportKey = tournament === ALL_TOURNAMENTS ? undefined : tournament
         const data = await fetchDashboardData(date, { sportKey, signal })
         if (signal?.aborted) return
 
         let availableTournaments = data.tournaments
-        if (sportKey) {
+        if (sportKey && shouldRefreshTournaments) {
           const allForDate = await fetchDashboardData(date, { signal })
           if (signal?.aborted) return
           if (allForDate.tournaments.length > 0) {
@@ -58,8 +67,12 @@ export default function App() {
           }
         }
 
+        if (availableTournaments.length > 0 || !sportKey) {
+          setTournaments(availableTournaments)
+          lastTournamentsDateRef.current = date
+        }
+
         setMatches(data.matches)
-        setTournaments(availableTournaments)
         setPostMatchList(data.postMatchList ?? (data.postMatch ? [data.postMatch] : []))
         setLastSyncUtc(data.lastSyncUtc)
 
@@ -85,12 +98,12 @@ export default function App() {
         }
       }
     },
-    [date, tournament],
+    [date, tournament, matches.length],
   )
 
   useEffect(() => {
     const controller = new AbortController()
-    loadDashboard(controller.signal)
+    loadDashboard({ signal: controller.signal })
     return () => controller.abort()
   }, [loadDashboard])
 
@@ -150,6 +163,7 @@ export default function App() {
   )
 
   const handleDateChange = (newDate: string) => {
+    lastTournamentsDateRef.current = null
     setDate(newDate)
     setTournament(ALL_TOURNAMENTS)
   }
@@ -175,7 +189,7 @@ export default function App() {
     try {
       const sportKey = tournament === ALL_TOURNAMENTS ? undefined : tournament
       await triggerPipelineSync({ sportKey })
-      await loadDashboard()
+      await loadDashboard({ refreshTournaments: true })
       const updatedSummary = await fetchCalibrationSummary({ sportKey })
       setCalibrationRows(updatedSummary)
     } catch (err) {
