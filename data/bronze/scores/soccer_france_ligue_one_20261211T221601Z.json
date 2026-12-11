@@ -1,0 +1,209 @@
+[
+  {
+    "id": "04006bf5491b1c28063fcc8f2dfeda90",
+    "sport_key": "soccer_france_ligue_one",
+    "sport_title": "Ligue 1 - France",
+    "commence_time": "2026-12-11T19:45:00Z",
+    "completed": true,
+    "home_team": "Auxerre",
+    "away_team": "Toulouse",
+    "scores": [
+      {
+        "name": "Auxerre",
+        "score": "1"
+      },
+      {
+        "name": "Toulouse",
+        "score": "1"
+      }
+    ],
+    "last_update": "2026-12-11T22:15:51Z"
+  },
+  {
+    "id": "8355d2b362515c39c6512b7ae68a9ee1",
+    "sport_key": "soccer_france_ligue_one",
+    "sport_title": "Ligue 1 - France",
+    "commence_time": "2026-12-12T16:15:00Z",
+    "completed": false,
+    "home_team": "Paris Saint Germain",
+    "away_team": "Paris FC",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "937d5d2a271843f9e36240ad5adde19d",
+    "sport_key": "soccer_france_ligue_one",
+    "sport_title": "Ligue 1 - France",
+    "commence_time": "2026-12-12T19:45:00Z",
+    "completed": false,
+    "home_team": "Angers",
+    "away_team": "Strasbourg",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "a8e014bd2e0d084e5f8aacd32f7e046f",
+    "sport_key": "soccer_france_ligue_one",
+    "sport_title": "Ligue 1 - France",
+    "commence_time": "2026-12-12T19:45:00Z",
+    "completed": false,
+    "home_team": "Brest",
+    "away_team": "Troyes",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "3a0779ac46ba3e73bb7dda80861e555d",
+    "sport_key": "soccer_france_ligue_one",
+    "sport_title": "Ligue 1 - France",
+    "commence_time": "2026-12-12T19:45:00Z",
+    "completed": false,
+    "home_team": "Le Havre",
+    "away_team": "Le Mans FC",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "bec1ad503aced23244a12656112a1292",
+    "sport_key": "soccer_france_ligue_one",
+    "sport_title": "Ligue 1 - France",
+    "commence_time": "2026-12-12T19:45:00Z",
+    "completed": false,
+    "home_team": "Nice",
+    "away_team": "RC Lens",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "3403ebd7d24ba00a0205b0cca08611cf",
+    "sport_key": "soccer_france_ligue_one",
+    "sport_title": "Ligue 1 - France",
+    "commence_time": "2026-12-13T14:00:00Z",
+    "completed": false,
+    "home_team": "Lorient",
+    "away_team": "Lille",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "1500f530acbfb0418a5b192d23c0fb31",
+    "sport_key": "soccer_france_ligue_one",
+    "sport_title": "Ligue 1 - France",
+    "commence_time": "2026-12-13T16:15:00Z",
+    "completed": false,
+    "home_team": "Rennes",
+    "away_team": "AS Monaco",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "db66ca98c55cc867b1bec7b9522dd070",
+    "sport_key": "soccer_france_ligue_one",
+    "sport_title": "Ligue 1 - France",
+    "commence_time": "2026-12-13T19:45:00Z",
+    "completed": false,
+    "home_team": "Lyon",
+    "away_team": "Marseille",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "c44277ff0597923c6275930c59af3302",
+    "sport_key": "soccer_france_ligue_one",
+    "sport_title": "Ligue 1 - France",
+    "commence_time": "2027-01-02T16:00:00Z",
+    "completed": false,
+    "home_team": "Brest",
+    "away_team": "Marseille",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "21f498137d04d93d35bf418f2a99467a",
+    "sport_key": "soccer_france_ligue_one",
+    "sport_title": "Ligue 1 - France",
+    "commence_time": "2027-01-02T20:00:00Z",
+    "completed": false,
+    "home_team": "AS Monaco",
+    "away_team": "Nice",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "4090dc4cb10ca182aaeceebaf1ec4eea",
+    "sport_key": "soccer_france_ligue_one",
+    "sport_title": "Ligue 1 - France",
+    "commence_time": "2027-01-02T20:00:00Z",
+    "completed": false,
+    "home_team": "Toulouse",
+    "away_team": "Angers",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "8f6ffa84b862696e58ac925c172d29dc",
+    "sport_key": "soccer_france_ligue_one",
+    "sport_title": "Ligue 1 - France",
+    "commence_time": "2027-01-02T20:00:00Z",
+    "completed": false,
+    "home_team": "Lorient",
+    "away_team": "Auxerre",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "906346f7b6b9a79b8e1995cdcbfc8120",
+    "sport_key": "soccer_france_ligue_one",
+    "sport_title": "Ligue 1 - France",
+    "commence_time": "2027-01-02T20:00:00Z",
+    "completed": false,
+    "home_team": "Troyes",
+    "away_team": "Rennes",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "16d4202a7f755779fa815ff5d73699b1",
+    "sport_key": "soccer_france_ligue_one",
+    "sport_title": "Ligue 1 - France",
+    "commence_time": "2027-01-03T14:00:00Z",
+    "completed": false,
+    "home_team": "Le Mans FC",
+    "away_team": "Lyon",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "21a1e2ea6ee3772f08e760905c541ce9",
+    "sport_key": "soccer_france_ligue_one",
+    "sport_title": "Ligue 1 - France",
+    "commence_time": "2027-01-03T16:15:00Z",
+    "completed": false,
+    "home_team": "Paris FC",
+    "away_team": "Le Havre",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "98c1ced08a0ac8a0b3456f9d863eaae4",
+    "sport_key": "soccer_france_ligue_one",
+    "sport_title": "Ligue 1 - France",
+    "commence_time": "2027-01-03T16:15:00Z",
+    "completed": false,
+    "home_team": "Lille",
+    "away_team": "Strasbourg",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "38cfbed2cdabbe641819359c89c516a3",
+    "sport_key": "soccer_france_ligue_one",
+    "sport_title": "Ligue 1 - France",
+    "commence_time": "2027-01-03T19:45:00Z",
+    "completed": false,
+    "home_team": "RC Lens",
+    "away_team": "Paris Saint Germain",
+    "scores": null,
+    "last_update": null
+  }
+]
