@@ -1,0 +1,261 @@
+[
+  {
+    "id": "3baadc83020fffc88db62884a1069b73",
+    "sport_key": "soccer_germany_bundesliga",
+    "sport_title": "Bundesliga - Germany",
+    "commence_time": "2026-12-12T14:30:00Z",
+    "completed": true,
+    "home_team": "1. FC Köln",
+    "away_team": "RB Leipzig",
+    "scores": [
+      {
+        "name": "1. FC Köln",
+        "score": "4"
+      },
+      {
+        "name": "RB Leipzig",
+        "score": "1"
+      }
+    ],
+    "last_update": "2026-12-13T22:16:10Z"
+  },
+  {
+    "id": "d8cb57580af2597eaa8fff65dce6c22f",
+    "sport_key": "soccer_germany_bundesliga",
+    "sport_title": "Bundesliga - Germany",
+    "commence_time": "2026-12-12T14:30:00Z",
+    "completed": true,
+    "home_team": "Borussia Dortmund",
+    "away_team": "Augsburg",
+    "scores": [
+      {
+        "name": "Borussia Dortmund",
+        "score": "4"
+      },
+      {
+        "name": "Augsburg",
+        "score": "2"
+      }
+    ],
+    "last_update": "2026-12-13T22:16:10Z"
+  },
+  {
+    "id": "d99f5a9ff1888d50bbdd89c9f4ea22b2",
+    "sport_key": "soccer_germany_bundesliga",
+    "sport_title": "Bundesliga - Germany",
+    "commence_time": "2026-12-12T14:30:00Z",
+    "completed": true,
+    "home_team": "SC Paderborn",
+    "away_team": "Elversberg",
+    "scores": [
+      {
+        "name": "SC Paderborn",
+        "score": "1"
+      },
+      {
+        "name": "Elversberg",
+        "score": "4"
+      }
+    ],
+    "last_update": "2026-12-13T22:16:10Z"
+  },
+  {
+    "id": "86f732609723b7b8d7aceda97a57073f",
+    "sport_key": "soccer_germany_bundesliga",
+    "sport_title": "Bundesliga - Germany",
+    "commence_time": "2026-12-12T14:30:00Z",
+    "completed": true,
+    "home_team": "VfB Stuttgart",
+    "away_team": "Union Berlin",
+    "scores": [
+      {
+        "name": "VfB Stuttgart",
+        "score": "2"
+      },
+      {
+        "name": "Union Berlin",
+        "score": "1"
+      }
+    ],
+    "last_update": "2026-12-13T22:16:10Z"
+  },
+  {
+    "id": "0ee7d2de961840b4b4d87dbb1ba3655f",
+    "sport_key": "soccer_germany_bundesliga",
+    "sport_title": "Bundesliga - Germany",
+    "commence_time": "2026-12-12T17:30:00Z",
+    "completed": true,
+    "home_team": "Borussia Monchengladbach",
+    "away_team": "Eintracht Frankfurt",
+    "scores": [
+      {
+        "name": "Borussia Monchengladbach",
+        "score": "2"
+      },
+      {
+        "name": "Eintracht Frankfurt",
+        "score": "2"
+      }
+    ],
+    "last_update": "2026-12-13T22:16:10Z"
+  },
+  {
+    "id": "dba24353ff38d17b5b91f4394c6fbec9",
+    "sport_key": "soccer_germany_bundesliga",
+    "sport_title": "Bundesliga - Germany",
+    "commence_time": "2026-12-13T14:30:00Z",
+    "completed": true,
+    "home_team": "FSV Mainz 05",
+    "away_team": "SC Freiburg",
+    "scores": [
+      {
+        "name": "FSV Mainz 05",
+        "score": "1"
+      },
+      {
+        "name": "SC Freiburg",
+        "score": "4"
+      }
+    ],
+    "last_update": "2026-12-13T22:16:10Z"
+  },
+  {
+    "id": "5f1e91629baa58dae637cf7083427401",
+    "sport_key": "soccer_germany_bundesliga",
+    "sport_title": "Bundesliga - Germany",
+    "commence_time": "2026-12-13T16:30:00Z",
+    "completed": true,
+    "home_team": "TSG Hoffenheim",
+    "away_team": "Bayern Munich",
+    "scores": [
+      {
+        "name": "TSG Hoffenheim",
+        "score": "3"
+      },
+      {
+        "name": "Bayern Munich",
+        "score": "1"
+      }
+    ],
+    "last_update": "2026-12-13T22:16:10Z"
+  },
+  {
+    "id": "142ab5c4e101ef1b5f5213d6d686ef2e",
+    "sport_key": "soccer_germany_bundesliga",
+    "sport_title": "Bundesliga - Germany",
+    "commence_time": "2026-12-13T18:30:00Z",
+    "completed": true,
+    "home_team": "Werder Bremen",
+    "away_team": "Bayer Leverkusen",
+    "scores": [
+      {
+        "name": "Werder Bremen",
+        "score": "0"
+      },
+      {
+        "name": "Bayer Leverkusen",
+        "score": "3"
+      }
+    ],
+    "last_update": "2026-12-13T22:16:10Z"
+  },
+  {
+    "id": "026080c40e97796947786400a5843ec9",
+    "sport_key": "soccer_germany_bundesliga",
+    "sport_title": "Bundesliga - Germany",
+    "commence_time": "2026-12-18T19:30:00Z",
+    "completed": false,
+    "home_team": "Bayern Munich",
+    "away_team": "Werder Bremen",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "592b678b0f51776333175cc4990ca4fd",
+    "sport_key": "soccer_germany_bundesliga",
+    "sport_title": "Bundesliga - Germany",
+    "commence_time": "2026-12-19T14:30:00Z",
+    "completed": false,
+    "home_team": "FSV Mainz 05",
+    "away_team": "1. FC Köln",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "89ba6600a4435ce9f3105249d817181f",
+    "sport_key": "soccer_germany_bundesliga",
+    "sport_title": "Bundesliga - Germany",
+    "commence_time": "2026-12-19T14:30:00Z",
+    "completed": false,
+    "home_team": "Augsburg",
+    "away_team": "SC Paderborn",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "93366399c3dcfe51628430ae56bb543d",
+    "sport_key": "soccer_germany_bundesliga",
+    "sport_title": "Bundesliga - Germany",
+    "commence_time": "2026-12-19T14:30:00Z",
+    "completed": false,
+    "home_team": "Bayer Leverkusen",
+    "away_team": "Eintracht Frankfurt",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "49b6a52e56428849ae93399bf72cae75",
+    "sport_key": "soccer_germany_bundesliga",
+    "sport_title": "Bundesliga - Germany",
+    "commence_time": "2026-12-19T14:30:00Z",
+    "completed": false,
+    "home_team": "Elversberg",
+    "away_team": "Hamburger SV",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "97932228df42d4a81f22f3863058756c",
+    "sport_key": "soccer_germany_bundesliga",
+    "sport_title": "Bundesliga - Germany",
+    "commence_time": "2026-12-19T17:30:00Z",
+    "completed": false,
+    "home_team": "RB Leipzig",
+    "away_team": "Borussia Dortmund",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "ee0009f28c6f14f1b2a19ced97417757",
+    "sport_key": "soccer_germany_bundesliga",
+    "sport_title": "Bundesliga - Germany",
+    "commence_time": "2026-12-20T14:30:00Z",
+    "completed": false,
+    "home_team": "SC Freiburg",
+    "away_team": "VfB Stuttgart",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "2e239394231e332cde58e71075761dab",
+    "sport_key": "soccer_germany_bundesliga",
+    "sport_title": "Bundesliga - Germany",
+    "commence_time": "2026-12-20T16:30:00Z",
+    "completed": false,
+    "home_team": "Union Berlin",
+    "away_team": "TSG Hoffenheim",
+    "scores": null,
+    "last_update": null
+  },
+  {
+    "id": "005d267794d4bac59dfb8b4e7231c828",
+    "sport_key": "soccer_germany_bundesliga",
+    "sport_title": "Bundesliga - Germany",
+    "commence_time": "2026-12-20T18:30:00Z",
+    "completed": false,
+    "home_team": "FC Schalke 04",
+    "away_team": "Borussia Monchengladbach",
+    "scores": null,
+    "last_update": null
+  }
+]
